@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RL Quiz">
+<meta name="theme-color" content="#0A1628">
+<title>تدريب أسئلة Reinforcement Learning</title>
+<style>
+  :root{
+    --navy:#0A1628;
+    --navy-2:#0F2138;
+    --card:#13263F;
+    --card-2:#19314f;
+    --line:#21405f;
+    --orange:#FF6B35;
+    --cyan:#00D4D4;
+    --green:#27d17f;
+    --red:#ff5470;
+    --text:#E8F0F8;
+    --muted:#8aa3bd;
+    --gold:#FFC857;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 90% -5%, rgba(0,212,212,.10), transparent 60%),
+      radial-gradient(800px 500px at 0% 5%, rgba(255,107,53,.10), transparent 60%),
+      var(--navy);
+    color:var(--text);
+    font-family:'Calibri','Segoe UI',Tahoma,system-ui,sans-serif;
+    min-height:100vh;
+    line-height:1.7;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,var(--orange),var(--cyan));
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#06121f;font-size:18px;
+    box-shadow:0 6px 18px rgba(0,212,212,.25);
+  }
+  .brand h1{font-size:16px;margin:0;font-weight:800;}
+  .brand p{font-size:12px;margin:0;color:var(--muted);}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--navy-2));
+    border:1px solid var(--line);
+    border-radius:18px;padding:18px;margin-bottom:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .hidden{display:none!important;}
+
+  /* Stat tiles */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  .tile{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;}
+  .tile .num{font-size:22px;font-weight:800;color:var(--cyan);}
+  .tile .lbl{font-size:11px;color:var(--muted);}
+  .tile.orange .num{color:var(--orange);}
+  .tile.gold .num{color:var(--gold);}
+
+  /* Progress ring */
+  .ring-wrap{display:flex;align-items:center;gap:16px;}
+  .ring{position:relative;width:96px;height:96px;flex:none;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .ring .pct b{font-size:22px;color:var(--text);}
+  .ring .pct span{font-size:10px;color:var(--muted);}
+
+  /* Buttons */
+  .btn{
+    display:block;width:100%;border:none;cursor:pointer;
+    padding:15px;border-radius:14px;font-size:16px;font-weight:800;font-family:inherit;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-main{background:linear-gradient(135deg,var(--orange),#ff945f);color:#1a0a02;}
+  .btn-cyan{background:linear-gradient(135deg,var(--cyan),#33e3e3);color:#04201f;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:700;}
+  .btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);font-size:13px;font-weight:700;padding:11px;}
+  .btn-row{display:flex;gap:10px;}
+  .btn-row .btn{margin:0;}
+
+  /* Quiz */
+  .qtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;color:var(--muted);}
+  .pillbox{display:flex;gap:8px;}
+  .pill{background:var(--card-2);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-weight:700;font-size:12px;}
+  .pill.g{color:var(--green);border-color:rgba(39,209,127,.4);}
+  .pill.r{color:var(--red);border-color:rgba(255,84,112,.4);}
+
+  .pbar{height:8px;background:var(--card-2);border-radius:6px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);}
+  .pbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--orange));width:0;transition:width .35s ease;}
+
+  .qnum{font-size:12px;color:var(--orange);font-weight:800;letter-spacing:.5px;margin-bottom:6px;}
+  .qtext{font-size:18px;font-weight:700;margin-bottom:16px;direction:ltr;text-align:left;}
+
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;direction:ltr;text-align:left;
+    background:var(--card-2);border:1.5px solid var(--line);border-radius:13px;
+    padding:13px 14px;cursor:pointer;font-size:15px;transition:all .15s ease;
+  }
+  .opt:active{transform:scale(.99);}
+  .opt .key{
+    flex:none;width:26px;height:26px;border-radius:8px;background:var(--navy);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;color:var(--cyan);
+  }
+  .opt.correct{border-color:var(--green);background:rgba(39,209,127,.13);}
+  .opt.correct .key{background:var(--green);color:#04220f;border-color:var(--green);}
+  .opt.wrong{border-color:var(--red);background:rgba(255,84,112,.13);}
+  .opt.wrong .key{background:var(--red);color:#2a0008;border-color:var(--red);}
+  .opt.disabled{cursor:default;opacity:.85;}
+
+  .feedback{margin-top:14px;border-radius:13px;padding:13px 14px;font-size:14px;border:1px solid var(--line);}
+  .feedback.ok{background:rgba(39,209,127,.10);border-color:rgba(39,209,127,.45);}
+  .feedback.no{background:rgba(255,84,112,.10);border-color:rgba(255,84,112,.45);}
+  .feedback .ttl{font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .feedback.ok .ttl{color:var(--green);}
+  .feedback.no .ttl{color:var(--red);}
+  .feedback .corr{direction:ltr;text-align:left;color:var(--text);}
+  .feedback .exp{color:var(--muted);font-size:13px;margin-top:7px;direction:ltr;text-align:left;}
+
+  /* Report */
+  .sec-title{font-size:15px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(var(--orange),var(--cyan));}
+
+  .barchart{display:flex;align-items:flex-end;gap:7px;height:120px;padding:6px 2px 0;border-bottom:1px solid var(--line);}
+  .barchart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;}
+  .barchart .bar{width:100%;max-width:30px;border-radius:6px 6px 0 0;background:linear-gradient(var(--cyan),var(--orange));min-height:4px;transition:height .4s ease;}
+  .barchart .bv{font-size:10px;color:var(--muted);}
+  .barchart .bx{font-size:9px;color:var(--muted);margin-top:4px;}
+  .chart-x{display:flex;gap:7px;}
+  .chart-x .cx{flex:1;text-align:center;font-size:9px;color:var(--muted);}
+
+  .missrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);direction:ltr;}
+  .missrow:last-child{border-bottom:none;}
+  .missrow .mq{flex:1;font-size:13px;text-align:left;}
+  .missrow .mc{flex:none;font-size:11px;font-weight:800;color:var(--red);background:rgba(255,84,112,.13);padding:3px 9px;border-radius:20px;}
+  .missrow .qid{flex:none;font-size:11px;color:var(--cyan);font-weight:800;}
+
+  .session-item{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;}
+  .session-item .sh{display:flex;justify-content:space-between;align-items:center;}
+  .session-item .sd{font-size:12px;color:var(--muted);}
+  .session-item .ss{font-weight:800;font-size:14px;}
+
+  .empty{color:var(--muted);text-align:center;padding:18px;font-size:13px;}
+  .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;line-height:1.9;}
+
+  /* Review wrong list at end */
+  .rev{direction:ltr;text-align:left;border-top:1px solid var(--line);padding-top:12px;margin-top:6px;}
+  .rev .rq{font-size:14px;font-weight:700;margin-bottom:5px;}
+  .rev .ra{font-size:13px;}
+  .rev .ra .x{color:var(--red);}
+  .rev .ra .v{color:var(--green);}
+  .rev .item{margin-bottom:16px;}
+
+  select{
+    background:var(--card-2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px;font-family:inherit;font-size:14px;width:100%;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">RL</div>
+      <div>
+        <h1>تدريب أسئلة Reinforcement Learning</h1>
+        <p>54 سؤال · تصحيح فوري · تقرير تراكمي</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div id="home">
+    <div class="tiles">
+      <div class="tile"><div class="num" id="hSessions">0</div><div class="lbl">عدد المحاولات</div></div>
+      <div class="tile orange"><div class="num" id="hBest">—</div><div class="lbl">أفضل نتيجة</div></div>
+      <div class="tile gold"><div class="num" id="hAvg">—</div><div class="lbl">المعدل</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="42" fill="none" stroke="#21405f" stroke-width="9"/>
+            <circle id="hRing" cx="48" cy="48" r="42" fill="none" stroke="url(#grad)" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#00D4D4"/><stop offset="1" stop-color="#FF6B35"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="pct"><b id="hRingPct">0%</b><span>آخر نتيجة</span></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:15px;margin-bottom:4px;">جاهز تختبر نفسك؟</div>
+          <div style="color:var(--muted);font-size:13px;">حلّ الأسئلة، وكل مرة تخلّص بيطلع لك تقرير يجمع أخطاءك مع المرات السابقة عشان تعرف نقاط ضعفك.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="margin-bottom:12px;font-size:14px;font-weight:700;">اختر وضع التدريب:</div>
+      <select id="modeSelect" style="margin-bottom:14px;">
+        <option value="all">كل الأسئلة (54) — بالترتيب</option>
+        <option value="shuffle">كل الأسئلة (54) — عشوائي</option>
+        <option value="weak">ركّز على أسئلتي الضعيفة فقط</option>
+      </select>
+      <button class="btn btn-main" onclick="startQuiz()">▶ ابدأ التدريب</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-cyan" onclick="showReport()">📊 التقرير التراكمي</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div id="quiz" class="hidden">
+    <div class="qtop">
+      <span id="qProgress">سؤال 1 من 54</span>
+      <div class="pillbox">
+        <span class="pill g">✔ <span id="qRight">0</span></span>
+        <span class="pill r">✘ <span id="qWrong">0</span></span>
+      </div>
+    </div>
+    <div class="pbar"><i id="qFill"></i></div>
+
+    <div class="card">
+      <div class="qnum" id="qLabel">QUESTION 1</div>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div id="qFeedback"></div>
+    </div>
+
+    <button class="btn btn-main hidden" id="nextBtn" onclick="nextQ()">التالي ←</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-ghost" onclick="quitToHome()">إنهاء والرجوع للرئيسية</button>
+  </div>
+
+  <!-- ============ SESSION RESULT ============ -->
+  <div id="result" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div class="ring" style="margin:0 auto 6px;">
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="42" fill="none" stroke="#21405f" stroke-width="9"/>
+          <circle id="rRing" cx="48" cy="48" r="42" fill="none" stroke="url(#grad)" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pct"><b id="rPct">0%</b><span>النتيجة</span></div>
+      </div>
+      <div id="rHeadline" style="font-weight:800;font-size:17px;margin-top:6px;"></div>
+      <div id="rSub" style="color:var(--muted);font-size:14px;margin-top:4px;"></div>
+    </div>
+
+    <div class="card" id="rReviewCard">
+      <div class="sec-title">مراجعة الأخطاء في هذه المحاولة</div>
+      <div id="rReview"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-cyan" onclick="showReport()">📊 التقرير التراكمي</button>
+      <button class="btn btn-main" onclick="goHome()">الرئيسية</button>
+    </div>
+  </div>
+
+  <!-- ============ CUMULATIVE REPORT ============ -->
+  <div id="report" class="hidden">
+    <div class="tiles">
+      <div class="tile"><div class="num" id="rpSessions">0</div><div class="lbl">محاولات</div></div>
+      <div class="tile orange"><div class="num" id="rpAnswered">0</div><div class="lbl">إجابات كليّة</div></div>
+      <div class="tile gold"><div class="num" id="rpAcc">0%</div><div class="lbl">الدقة الكليّة</div></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">تطوّر نتائجك (آخر 8 محاولات)</div>
+      <div class="barchart" id="rpChart"></div>
+      <div class="chart-x" id="rpChartX"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">أكثر الأسئلة اللي تغلط فيها</div>
+      <div id="rpMissed"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">سجلّ المحاولات</div>
+      <div id="rpHistory"></div>
+    </div>
+
+    <button class="btn btn-main" onclick="goHome()">← الرجوع للرئيسية</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-danger" onclick="resetAll()">🗑 مسح كل البيانات والبدء من جديد</button>
+    <div class="footer">يُحفظ تقدّمك تلقائياً على هذا الجهاز.</div>
+  </div>
+
+</div>
+
+<script>
+/* ===================== DATA: نفس الأسئلة والخيارات والأجوبة حرفياً ===================== */
+const QUESTIONS = [
+ {q:"Reinforcement learning is a ____",o:["Prediction-based learning technique","Feedback-based learning technique","History results-based learning technique"],a:1,e:"Reinforcement learning is a feedback-based learning technique."},
+ {q:"How many types of feedback does reinforcement provide?",o:["1","2","3","4"],a:1,e:"Reinforcement learning gives two types of feedback: positive and negative."},
+ {q:"Which kind of data does reinforcement learning use?",o:["Labeled data","Unlabelled data","None","Both"],a:2,e:"Reinforcement learning does not use any type of data."},
+ {q:"Reinforcement learning methods learned through ____?",o:["Experience","Predictions","Analyzing the data"],a:0,e:"Reinforcement learning learns through experience."},
+ {q:"How many types of machine learning are there?",o:["2","3","4","5"],a:2,e:"Four types of machine learning are there: Supervised, unsupervised, semi-supervised, and reinforcement."},
+ {q:"Which of the following is the practical example of reinforcement learning?",o:["House pricing prediction","Market basket analysis","Text classification","Driverless cars"],a:3,e:"Driverless cars are the product of reinforcement learning concepts."},
+ {q:"What is an agent in reinforcement learning?",o:["Agent is the situation in which rewards are being exchanged","Agent is the simple value in reinforcement learning.","An agent is an entity that explores the environment."],a:2,e:"An agent is an entity that explores the environment."},
+ {q:"What is the environment in reinforcement learning?",o:["Environment is a situation that is based on the current state","Environment is a situation in which an agent is present.","Environment is similar to feedback","Environment is a situation that the agent returns as a result."],a:1,e:"Environment is a situation in which an agent is present."},
+ {q:"What are actions in reinforcement learning?",o:["Actions are the moves that the agent takes inside the environment.","Actions are the function that the environment takes.","Actions are the feedback that an agent provides."],a:0,e:"Actions are the moves that the agent takes inside the environment."},
+ {q:"What is the state of reinforcement learning?",o:["State is a situation in which an agent is present.","A state is the simple value of reinforcement learning.","A state is a result returned by the environment after an agent takes an action."],a:2,e:"A state is a result returned by the environment after an agent takes an action."},
+ {q:"What are the Rewards of Reinforcement learning?",o:["An agent's action is evaluated based on feedback returned from the environment.","Environment gives value in return which is known as a reward.","A reward is a result returned by the environment after an agent takes an action."],a:0,e:"An agent's action is evaluated based on feedback returned from the environment is known as rewards."},
+ {q:"What is the Policy in reinforcement learning?",o:["The agent's policy determines what environment model should be decided","The agent's policy determines what action to take based on the current state.","The agent's policy determines what the state reward would be."],a:1,e:"The agent's policy determines what action to take based on the current state."},
+ {q:"Does reinforcement learning follow the concept of the Hit and try method?",o:["Yes","No"],a:0,e:"Yes, reinforcement learning follows the concept of the hit-and-try method."},
+ {q:"In how many ways can you implement reinforcement learning?",o:["2","3","4","5"],a:1,e:"In three ways we can implement reinforcement learning: Value-based, Policy-based, Model-based."},
+ {q:"In which of the following approaches of reinforcement learning, do we find the optimal value function?",o:["Value-based","Policy-based","Model-based"],a:0,e:"In a Value-based approach to reinforcement learning, we find the optimal value function."},
+ {q:"How many types of policy-based approaches are there in reinforcement learning?",o:["1","2","3","4"],a:1,e:"There are two types of policy-based approaches: Deterministic, Stochastic."},
+ {q:"In which of the following approaches of reinforcement learning, a virtual model is created for the environment?",o:["Value-based","Policy-based","Model-based"],a:2,e:"Model-based approach of reinforcement learning, a virtual model is created for the environment."},
+ {q:"____ is a synonym for random and probabilistic?",o:["Deterministic","Stochastic"],a:1,e:"Stochastic is a synonym for random and probabilistic variables."},
+ {q:"How many elements does reinforcement learning consist of?",o:["2","3","4","5"],a:2,e:"Mainly there are four elements: Policy, Reward Signal, Value Function, Model of the environment."},
+ {q:"The agent's main objective is to ____the total number of rewards for good actions.?",o:["Minimize","Maximize","Null"],a:1,e:"The agent's main objective is to maximize the total number of rewards for good actions."},
+ {q:"Reinforcement learning is defined by the ____?",o:["Policy","Reward Signal","Value Function","Model of the environment"],a:1,e:"Reinforcement learning is defined by the Reward signal."},
+ {q:"Which element in reinforcement learning defines the behavior of the agent?",o:["Policy","Reward Signal","Value Function","Model of the environment"],a:0,e:"Policy elements in reinforcement learning define the behavior of the agent."},
+ {q:"Can reward signals change the policy?",o:["Yes","No"],a:0,e:"Reward signals can change the policy."},
+ {q:"On which of the following elements of reinforcement learning, the reward that an agent can expect is dependent?",o:["Policy","Reward Signal","Value Function","Model of the environment"],a:2,e:"On the value function, the reward that the agent can expect is dependent."},
+ {q:"Which of the following elements of reinforcement learning imitates the behavior of the environment?",o:["Policy","Reward Signal","Value Function","Model of the environment"],a:3,e:"The model imitates the behavior of the environment."},
+ {q:"The approach in which reinforcement learning problems are solved with the help of models is known as ____?",o:["Model-based approach","Model-free approach","Model known approach"],a:0,e:"The approach in which reinforcement learning problems are solved with the help of models is known as model-based approach."},
+ {q:"Who introduced the Bellman equation?",o:["Richard Ernest Bellman","Alfonso Shimbel","Edsger W. Dijkstra"],a:0,e:"Richard Ernest Bellman introduced the Bellman equation."},
+ {q:"Gamma (γ) in the bellman equation is known as?",o:["Value factor","Discount factor","Environment factor"],a:1,e:"Gamma (γ) in the bellman equation is known as the Discount factor."},
+ {q:"How many types of reinforcement learning?",o:["3","4","2","5"],a:2,e:"There are two types of reinforcement learning: Positive Reinforcement, Negative Reinforcement."},
+ {q:"In which of the following types of reinforcement learning do we add something that increases the likelihood of repeating expected behavior?",o:["Positive Reinforcement","Negative Reinforcement"],a:0,e:"In positive reinforcement we add something that increases the likelihood of repeating expected behavior."},
+ {q:"How do you represent the agent state in reinforcement learning?",o:["Discount state","Discount factor","Markov state"],a:2,e:"Represent the agent state in reinforcement learning Markov state."},
+ {q:"P[St+1 | St ] = P[St +1 | S1,......, St], in this condition What is the meaning of St?",o:["State factor","Discount factor","Markov state"],a:2,e:"In the following condition St represents the Markov state."},
+ {q:"What do you mean by MDP in reinforcement learning?",o:["Markov discount procedure","Markov discount process","Markov deciding procedure","Markov decision process"],a:3,e:"MDP stands for Markov decision process."},
+ {q:"Why do we use MDP in reinforcement learning?",o:["We use MDP to formalize the reinforcement learning problems.","We use MDP to predict reinforcement learning problems.","We use MDP to analyze the reinforcement learning problems."],a:0,e:"We use MDP to formalize the reinforcement learning problems."},
+ {q:"How many tuples does MDP consist of?",o:["2","3","4","5"],a:2,e:"MDP consists of 4 tuples: finite States S, finite Actions A, Rewards, Probability Pa."},
+ {q:"Which of the following algorithms will find the best course of action, based on the agent's current state, without using a model and off-policy reinforcement learning?",o:["Q-learning","Markov property","State action reward state action","Deep Q neural network"],a:0,e:"Q-learning finds the best course of action without using a model and off-policy."},
+ {q:"What do you mean by SARSA in reinforcement learning?",o:["State action reward state action","State achievement rewards state action","State act reward achievement","State act reward act"],a:0,e:"SARSA stands for State action reward state action."},
+ {q:"___ is the policy that an agent is trying to learn?",o:["behavior policy","Target policy","On-policy","Off-policy"],a:1,e:"A target policy is a type of policy that an agent is trying to learn."},
+ {q:"____- is the policy which is used by an agent for action selection?",o:["behavior policy","Target policy","On-policy","Off-policy"],a:0,e:"Behavior policy is used by an agent for action selection."},
+ {q:"Which of the following type of policy is a learning algorithm in which the same policy is improved and evaluated?",o:["behavior policy","Target policy","On-policy","Off-policy"],a:2,e:"On-policy is a learning algorithm in which the same policy is improved and evaluated."},
+ {q:"Which of the following types of policy is a learning algorithm that evaluates and improves a policy that is dissimilar from the Policy that is used for action selection?",o:["behavior policy","Target policy","On-policy","Off-policy"],a:3,e:"Off-policy evaluates and improves a policy that is dissimilar from the policy used for action selection."},
+ {q:"Among On-policy and off-policy, which of the following target policy is not equal to behavior policy?",o:["On-policy","Off-policy"],a:1,e:"In an off-policy learning algorithm target policy is not equal to behavior policy."},
+ {q:"Among On-policy and off-policy, which of the following target policy is equal to behavior policy?",o:["On-policy","Off-policy"],a:0,e:"In the on-policy learning algorithm target policy is equal to behavior policy."},
+ {q:"Q-learning follows an on-policy learning algorithm or an off-policy learning algorithm?",o:["On-policy","Off-policy"],a:1,e:"Q-learning is based on an off-policy learning algorithm."},
+ {q:"SARSA follows an on-policy learning algorithm or an off-policy learning algorithm?",o:["On-policy","Off-policy"],a:0,e:"SARSA is based upon an on-policy learning algorithm."},
+ {q:"What is DQN in reinforcement learning?",o:["Dynamic Q-learning network","Dynamic Q-neural network","Deep Q-neural network"],a:2,e:"DQN stands for Deep Q-neural network."},
+ {q:"Which of the following correctly states the difference between Q-learning and SARSA?",o:["In comparison to SARSA, QL directly learns the optimal policy, whereas SARSA learns a policy that is \"near\" the optimal","In comparison to QL, SARSA directly learns the optimal policy, whereas QL learns a policy that is \"near\" the optimal."],a:0,e:"QL directly learns the optimal policy, whereas SARSA learns a policy that is near the optimal."},
+ {q:"Which of the following gives the better final performance?",o:["QL","SARSA"],a:0,e:"Q-learning (QL) gives a better final performance."},
+ {q:"Which of the following is faster?",o:["QL","SARSA"],a:1,e:"SARSA is faster."},
+ {q:"Q-learning is a model-free or model-based learning algorithm?",o:["Model-free","Model-based"],a:0,e:"Q-learning is a model-free learning algorithm."},
+ {q:"What does Q stand for in Q-learning?",o:["Quality","Query","Quantify","Quick"],a:0,e:"In Q-learning \"Q\" stands for quality."},
+ {q:"The matrix created during the Q-learning algorithm is commonly known as ____?",o:["Query-table","Q-table","Quick-matrix","Table"],a:1,e:"The matrix created during the Q-learning algorithm is commonly known as the q-table."},
+ {q:"Does reinforcement learning provide any previous training?",o:["Yes","No"],a:1,e:"No, reinforcement learning does not require any previous training."},
+ {q:"Q-learning works on which equation?",o:["Naïve bayes equation","KNN-equation","Bellman-equation"],a:2,e:"Q-learning works on the Bellman equation."}
+];
+const LETTERS=["A","B","C","D","E"];
+const TOTAL=QUESTIONS.length;
+
+/* ===================== STATE ===================== */
+let order=[], idx=0, right=0, wrong=0, answered=false, sessionMistakes=[];
+let sessions=[]; // {date, total, correct, mistakes:[qIndex...]}
+
+/* ===================== STORAGE ===================== */
+function loadData(){
+  try{
+    const r=localStorage.getItem('rl_sessions');
+    sessions = r ? JSON.parse(r) : [];
+  }catch(e){ sessions=[]; }
+}
+function saveData(){
+  try{ localStorage.setItem('rl_sessions', JSON.stringify(sessions)); }
+  catch(e){ console.error('save failed',e); }
+}
+
+/* ===================== HELPERS ===================== */
+function $(id){return document.getElementById(id);}
+function show(id){['home','quiz','result','report'].forEach(s=>$(s).classList.add('hidden'));$(id).classList.remove('hidden');window.scrollTo(0,0);}
+function setRing(circleEl,pctEl,pct){
+  const C=263.9; circleEl.style.strokeDashoffset = C - C*(pct/100);
+  if(pctEl) pctEl.textContent = pct+'%';
+}
+function pct(n,d){return d? Math.round(n/d*100):0;}
+
+/* most-missed counts across all sessions */
+function missCounts(){
+  const m={};
+  sessions.forEach(s=> (s.mistakes||[]).forEach(qi=> m[qi]=(m[qi]||0)+1));
+  return m;
+}
+
+/* ===================== HOME ===================== */
+function renderHome(){
+  $('hSessions').textContent = sessions.length;
+  if(sessions.length){
+    const accs = sessions.map(s=>pct(s.correct,s.total));
+    $('hBest').textContent = Math.max(...accs)+'%';
+    $('hAvg').textContent = Math.round(accs.reduce((a,b)=>a+b,0)/accs.length)+'%';
+    const last = accs[accs.length-1];
+    setRing($('hRing'),$('hRingPct'),last);
+  }else{
+    $('hBest').textContent='—'; $('hAvg').textContent='—';
+    setRing($('hRing'),$('hRingPct'),0);
+  }
+  // disable weak mode if no mistakes yet
+  const hasWeak = Object.keys(missCounts()).length>0;
+  const opt=[...$('modeSelect').options].find(o=>o.value==='weak');
+  opt.disabled=!hasWeak; opt.text = hasWeak? 'ركّز على أسئلتي الضعيفة فقط' : 'ركّز على أسئلتي الضعيفة (لا توجد بعد)';
+}
+
+/* ===================== QUIZ ===================== */
+function startQuiz(){
+  const mode=$('modeSelect').value;
+  if(mode==='weak'){
+    const m=missCounts();
+    order=Object.keys(m).map(Number).sort((a,b)=>m[b]-m[a]);
+    if(!order.length){ order=[...Array(TOTAL).keys()]; }
+  }else{
+    order=[...Array(TOTAL).keys()];
+    if(mode==='shuffle'){ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} }
+  }
+  idx=0; right=0; wrong=0; sessionMistakes=[];
+  show('quiz'); renderQ();
+}
+function renderQ(){
+  answered=false;
+  const qi=order[idx], Q=QUESTIONS[qi];
+  $('qProgress').textContent = `سؤال ${idx+1} من ${order.length}`;
+  $('qRight').textContent=right; $('qWrong').textContent=wrong;
+  $('qFill').style.width = ((idx)/order.length*100)+'%';
+  $('qLabel').textContent = `QUESTION ${qi+1}`;
+  $('qText').textContent = Q.q;
+  $('qFeedback').innerHTML=''; $('nextBtn').classList.add('hidden');
+  const box=$('qOpts'); box.innerHTML='';
+  Q.o.forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='opt'; d.dataset.i=i;
+    d.innerHTML=`<span class="key">${LETTERS[i]}</span><span>${escapeHtml(opt)}</span>`;
+    d.onclick=()=>choose(qi,i);
+    box.appendChild(d);
+  });
+}
+function choose(qi,i){
+  if(answered) return; answered=true;
+  const Q=QUESTIONS[qi], correct=Q.a;
+  const opts=[...$('qOpts').children];
+  opts.forEach(o=>{o.classList.add('disabled'); o.onclick=null;});
+  opts[correct].classList.add('correct');
+  const ok = i===correct;
+  if(ok){ right++; }
+  else{ wrong++; opts[i].classList.add('wrong'); sessionMistakes.push(qi); }
+  $('qRight').textContent=right; $('qWrong').textContent=wrong;
+
+  const fb=document.createElement('div');
+  if(ok){
+    fb.className='feedback ok';
+    fb.innerHTML=`<div class="ttl">✔ إجابة صحيحة</div>
+      <div class="corr"><b>Answer: ${LETTERS[correct]})</b> ${escapeHtml(Q.o[correct])}</div>
+      <div class="exp">${escapeHtml(Q.e)}</div>`;
+  }else{
+    fb.className='feedback no';
+    fb.innerHTML=`<div class="ttl">✘ إجابة خاطئة — التصحيح:</div>
+      <div class="corr" style="color:var(--red)">إجابتك: ${LETTERS[i]}) ${escapeHtml(Q.o[i])}</div>
+      <div class="corr" style="color:var(--green);margin-top:4px"><b>Answer: ${LETTERS[correct]})</b> ${escapeHtml(Q.o[correct])}</div>
+      <div class="exp">${escapeHtml(Q.e)}</div>`;
+  }
+  $('qFeedback').appendChild(fb);
+  $('nextBtn').textContent = (idx<order.length-1)? 'التالي ←' : 'إنهاء وعرض النتيجة ←';
+  $('nextBtn').classList.remove('hidden');
+  $('qFill').style.width = ((idx+1)/order.length*100)+'%';
+}
+function nextQ(){
+  if(idx<order.length-1){ idx++; renderQ(); window.scrollTo(0,0); }
+  else finishQuiz();
+}
+function finishQuiz(){
+  const session={ date:Date.now(), total:order.length, correct:right, mistakes:[...sessionMistakes] };
+  sessions.push(session);
+  saveData();
+  renderResult(session);
+  show('result');
+}
+function quitToHome(){ goHome(); }
+
+/* ===================== RESULT ===================== */
+function renderResult(s){
+  const p=pct(s.correct,s.total);
+  setRing($('rRing'),null,p); $('rPct').textContent=p+'%';
+  let head, sub;
+  if(p>=90){head='ممتاز جداً 🏆'; sub='مستوى عالي، استمر على هذا الأداء.';}
+  else if(p>=70){head='جيد 👍'; sub='قريب من الإتقان، راجع الأخطاء بالأسفل.';}
+  else if(p>=50){head='تحتاج مراجعة 📚'; sub='ركّز على الأسئلة اللي غلطت فيها.';}
+  else {head='يحتاج تركيز أكثر 💪'; sub='أعد المحاولة بعد مراجعة الأخطاء.';}
+  $('rHeadline').textContent=`${head} — ${s.correct}/${s.total}`;
+  $('rSub').textContent=sub;
+
+  const rev=$('rReview');
+  if(!s.mistakes.length){
+    $('rReviewCard').classList.remove('hidden');
+    rev.innerHTML=`<div class="empty" style="color:var(--green)">🎉 ما فيه أي خطأ في هذه المحاولة، كل الإجابات صحيحة.</div>`;
+    return;
+  }
+  rev.innerHTML='';
+  const wrap=document.createElement('div'); wrap.className='rev';
+  s.mistakes.forEach(qi=>{
+    const Q=QUESTIONS[qi];
+    const it=document.createElement('div'); it.className='item';
+    it.innerHTML=`<div class="rq">Q${qi+1}. ${escapeHtml(Q.q)}</div>
+      <div class="ra v">✔ Correct: ${LETTERS[Q.a]}) ${escapeHtml(Q.o[Q.a])}</div>`;
+    wrap.appendChild(it);
+  });
+  rev.appendChild(wrap);
+}
+
+/* ===================== CUMULATIVE REPORT ===================== */
+function showReport(){ renderReport(); show('report'); }
+function renderReport(){
+  $('rpSessions').textContent=sessions.length;
+  const totA=sessions.reduce((a,s)=>a+s.total,0);
+  const totC=sessions.reduce((a,s)=>a+s.correct,0);
+  $('rpAnswered').textContent=totA;
+  $('rpAcc').textContent=pct(totC,totA)+'%';
+
+  // chart: last 8
+  const last=sessions.slice(-8);
+  const chart=$('rpChart'), cx=$('rpChartX'); chart.innerHTML=''; cx.innerHTML='';
+  if(!last.length){
+    chart.innerHTML='<div class="empty" style="width:100%">ما فيه محاولات بعد.</div>';
+  }else{
+    last.forEach((s,i)=>{
+      const p=pct(s.correct,s.total);
+      const col=document.createElement('div'); col.className='col';
+      col.innerHTML=`<div class="bv">${p}%</div><div class="bar" style="height:${Math.max(p,4)}%"></div>`;
+      chart.appendChild(col);
+      const x=document.createElement('div'); x.className='cx'; x.textContent='#'+(sessions.length-last.length+i+1);
+      cx.appendChild(x);
+    });
+  }
+
+  // most missed
+  const m=missCounts();
+  const entries=Object.keys(m).map(Number).sort((a,b)=>m[b]-m[a]).slice(0,8);
+  const md=$('rpMissed');
+  if(!entries.length){ md.innerHTML='<div class="empty">ما فيه أخطاء متكررة 👏</div>'; }
+  else{
+    md.innerHTML='';
+    entries.forEach(qi=>{
+      const Q=QUESTIONS[qi];
+      const row=document.createElement('div'); row.className='missrow';
+      row.innerHTML=`<span class="qid">Q${qi+1}</span>
+        <span class="mq">${escapeHtml(Q.q.length>70?Q.q.slice(0,70)+'…':Q.q)}</span>
+        <span class="mc">×${m[qi]}</span>`;
+      md.appendChild(row);
+    });
+  }
+
+  // history (newest first)
+  const h=$('rpHistory');
+  if(!sessions.length){ h.innerHTML='<div class="empty">لا يوجد سجل.</div>'; }
+  else{
+    h.innerHTML='';
+    [...sessions].reverse().forEach((s,i)=>{
+      const n=sessions.length-i;
+      const p=pct(s.correct,s.total);
+      const d=new Date(s.date);
+      const ds=d.toLocaleDateString('ar-BH',{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+d.toLocaleTimeString('ar-BH',{hour:'2-digit',minute:'2-digit'});
+      const color = p>=70?'var(--green)':p>=50?'var(--gold)':'var(--red)';
+      const it=document.createElement('div'); it.className='session-item';
+      it.innerHTML=`<div class="sh"><span class="ss">محاولة #${n}</span><span class="ss" style="color:${color}">${s.correct}/${s.total} · ${p}%</span></div>
+        <div class="sd">${ds} · ${s.mistakes.length} خطأ</div>`;
+      h.appendChild(it);
+    });
+  }
+}
+
+/* ===================== RESET ===================== */
+function resetAll(){
+  if(!confirm('متأكد تبي تمسح كل السجل والمحاولات؟ ما يمكن التراجع.')) return;
+  sessions=[];
+  try{ localStorage.removeItem('rl_sessions'); }catch(e){}
+  renderReport(); goHome();
+}
+function goHome(){ renderHome(); show('home'); }
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ===================== INIT ===================== */
+(function init(){
+  loadData();
+  renderHome();
+})();
+</script>
+</body>
+</html>
